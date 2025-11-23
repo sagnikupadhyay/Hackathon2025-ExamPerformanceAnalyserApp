@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Dashboard | Insight Sq.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/dashboard_style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Insight Sq." class="app-logo">
+
+    <!-- Slideable User Menu -->
+    <div class="user-menu-container">
+        <!-- Toggle Button -->
+        <button id="user-menu-toggle" class="glass-panel user-toggle-btn">
+            <span class="welcome-label">Hello, <strong>{{ student.name.split(' ')[0] }}</strong></span>
+            <div class="user-avatar">
+                {{ student.name[0] | upper }}
+            </div>
+        </button>
+
+        <!-- Dropdown Content -->
+        <div id="user-dropdown" class="glass-panel user-details-dropdown">
+            <div class="dropdown-header">
+                <h3>User Profile</h3>
+            </div>
+            <div class="user-detail-row">
+                <span class="label">Name:</span>
+                <span class="value">{{ student.name }}</span>
+            </div>
+            <div class="user-detail-row">
+                <span class="label">Email:</span>
+                <span class="value" id="user-identity" data-username="{{ student.username }}">{{ student.username }}</span>
+            </div>
+            <!-- Phone row removed for consistency -->
+            
+            <a href="/login" class="full-width-logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- SECTION 1: DATA ENTRY -->
+        <div class="section-header">
+            <h2>Exam Entry</h2>
+            <button id="btn-new-exam" class="primary-btn">+ Add New Exam</button>
+        </div>
+
+        <div id="exam-entry-box" class="glass-panel entry-container hidden">
+            <div class="exam-header-row">
+                <input type="text" id="new-exam-name" class="main-input" placeholder="Exam Name (e.g., Mid-Term)">
+                <div class="date-inputs">
+                    <select id="exam-month" class="main-input">
+                        <option value="" disabled selected>Month</option>
+                        <option value="Jan">January</option>
+                        <option value="Feb">February</option>
+                        <option value="Mar">March</option>
+                        <option value="Apr">April</option>
+                        <option value="May">May</option>
+                        <option value="Jun">June</option>
+                        <option value="Jul">July</option>
+                        <option value="Aug">August</option>
+                        <option value="Sep">September</option>
+                        <option value="Oct">October</option>
+                        <option value="Nov">November</option>
+                        <option value="Dec">December</option>
+                    </select>
+                    <input type="number" id="exam-year" class="main-input" placeholder="Year (e.g. 2024)" min="2000" max="2100">
+                </div>
+            </div>
+            <div id="subjects-container"></div>
+            <div class="exam-actions">
+                <button id="btn-add-subject" class="secondary-btn">+ Add Subject</button>
+                <div class="spacer"></div>
+                <button id="btn-save-exam" class="success-btn">Save Exam Data</button>
+                <button id="btn-cancel-exam" class="danger-btn">Cancel</button>
+            </div>
+        </div>
+
+        <!-- SECTION 2: ANALYTICAL DASHBOARD -->
+        <div class="section-header">
+            <h2>Performance Analytics</h2>
+        </div>
+        <div class="glass-panel analysis-container">
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('overall')">Overall Progress</button>
+                <button class="tab-btn" onclick="switchTab('subject')">Subject Wise Analysis</button>
+                <button class="tab-btn" onclick="switchTab('growth')">Growth Track</button>
+            </div>
+            <div class="chart-content">
+                <div id="tab-overall" class="chart-tab active">
+                    <canvas id="radarChart"></canvas>
+                    <p class="chart-desc">Strengths & Weaknesses by Subject Coverage</p>
+                </div>
+                <div id="tab-subject" class="chart-tab hidden">
+                    <canvas id="barChart"></canvas>
+                    <p class="chart-desc">Average Marks vs. Highest Potential</p>
+                </div>
+                <div id="tab-growth" class="chart-tab hidden">
+                    <canvas id="lineChart"></canvas>
+                    <p class="chart-desc">Exam-over-Exam Performance Trajectory</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: HISTORY -->
+        <div class="section-header history-header">
+            <h2>Exam History</h2>
+        </div>
+        <div id="history-container" class="history-grid">
+            {% if student.exam_history and student.exam_history|length > 0 %}
+                {% for exam in student.exam_history %}
+                <div class="glass-panel history-card">
+                    <div class="card-header">
+                        <h3>{{ exam.examName }}</h3>
+                        <div class="meta-tags">
+                            <span class="date-badge">{{ exam.month }} {{ exam.year }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {% for subject in exam.subjects %}
+                        <div class="subject-row">
+                            <div class="subj-info">
+                                <strong>{{ subject.subjectName }}</strong>
+                                <span class="marks">
+                                    {{ subject.marksObtained }} / {{ subject.totalMarks }}
+                                </span>
+                            </div>
+                            {% if subject.subtopics and subject.subtopics|length > 0 %}
+                            <div class="subtopic-errors">
+                                <small>Focus Areas:</small>
+                                <ul>
+                                    {% for topic in subject.subtopics %}
+                                    <li>{{ topic.name }} <span class="error-loss">(-{{ topic.errorMarks }})</span></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="glass-panel empty-state">
+                    <p>No data available. Add an exam above to generate analytics.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

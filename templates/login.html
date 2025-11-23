@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insight Sq.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/login_style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="login-container">
+        <div class="left-panel">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Insight Sq. Logo" class="logo">
+        </div>
+
+        <div class="separator"></div>
+
+        <div class="right-panel">
+            <div class="login-box">
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- 1. LOGIN MODE -->
+                {% if mode == 'login' %}
+                <form method="POST" action="/login">
+                    <div class="input-group">
+                        <input type="email" name="email" placeholder="Email ID" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" name="password" placeholder="Password" required>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="login-btn full-width">Login</button>
+                    </div>
+                    <div class="links">
+                        <a href="{{ url_for('register_page') }}">Create Account</a>
+                        <span class="divider">|</span>
+                        <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+                    </div>
+                </form>
+
+                <!-- 2. REGISTER MODE -->
+                {% elif mode == 'register' %}
+                <form method="POST" action="/register">
+                    <div class="input-group">
+                        <input type="text" name="name" placeholder="Full Name" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" name="email" placeholder="Email ID" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" name="password" placeholder="Password" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="register-btn full-width">Create Account</button>
+                    </div>
+                    <div class="links">
+                        <a href="{{ url_for('login_page') }}">Already have an account? Login</a>
+                    </div>
+                </form>
+
+                <!-- 3. FORGOT PASSWORD (Enter Email) -->
+                {% elif mode == 'forgot' %}
+                <form method="POST" action="{{ url_for('forgot_password') }}">
+                    <p class="mode-desc">Enter your registered email to receive an OTP.</p>
+                    <div class="input-group">
+                        <input type="email" name="email" placeholder="Enter your Email" required>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="login-btn full-width">Send OTP</button>
+                    </div>
+                    <div class="links">
+                        <a href="{{ url_for('login_page') }}">Back to Login</a>
+                    </div>
+                </form>
+
+                <!-- 4. VERIFY OTP -->
+                {% elif mode == 'verify_otp' %}
+                <form method="POST" action="{{ url_for('verify_otp') }}">
+                    <p class="mode-desc">Enter the OTP sent to <strong>{{ email }}</strong></p>
+                    <input type="hidden" name="email" value="{{ email }}">
+                    <div class="input-group">
+                        <input type="text" name="otp" placeholder="Enter OTP" required maxlength="4" style="text-align: center; letter-spacing: 5px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="register-btn full-width">Verify OTP</button>
+                    </div>
+                </form>
+
+                <!-- 5. RESET PASSWORD -->
+                {% elif mode == 'reset' %}
+                <form method="POST" action="{{ url_for('reset_password') }}">
+                    <div class="input-group">
+                        <input type="password" name="password" placeholder="New Password" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" name="confirm_password" placeholder="Confirm New Password" required>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="login-btn full-width">Reset Password</button>
+                    </div>
+                </form>
+
+                {% endif %}
+            </div>
+            <!-- Star Decoration Removed -->
+        </div>
+    </div>
+</body>
+</html>
